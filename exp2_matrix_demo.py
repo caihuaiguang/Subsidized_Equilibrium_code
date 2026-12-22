@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Experiment 2 reproducer: BlockAscent trajectory on a 2-player 3x3 matrix.
+"""Worked-example reproducer: BlockAscent trajectory on a 2-player 3x3 matrix.
 
-Reproduces the paper's `tab:demo3_traj` (Section "Experiment 2: BlockAscent
-and the coordinate LP"): BlockAscent (Algorithm 1) climbs F_alpha from the Nash
-equilibrium (b,a) to a *mixed* SE, passing through pure intermediate profiles.
-The coordinate LP (eq:lp) is what reaches the mixed SE -- a pure (vertex-check)
-update would carry on to (c,c) and stall there with F=23, missing the mixed SE.
-This script verifies the trajectory and the final mixed SE against the paper's
+Reproduces the paper's `tab:demo3_traj` (Section 7.2, "A worked example"):
+BlockAscent (Algorithm 1) climbs F_alpha from the Nash
+equilibrium (b,a) to a *mixed* WSE, passing through pure intermediate profiles.
+The coordinate LP (eq:lp) is what reaches the mixed WSE -- a pure (vertex-check)
+update would carry on to (c,c) and stall there with F=23, missing the mixed WSE.
+This script verifies the trajectory and the final mixed WSE against the paper's
 closed-form values.
 
 Payoff matrix (rows = P1 actions {a,b,c}, cols = P2 actions {a,b,c},
@@ -23,24 +23,24 @@ Expected BlockAscent trajectory (paper tab:demo3_traj):
     step 0  (b,a)            W=10    S=0     F=10    [Nash]
     step 1  (a,a)            W=19    S=2     F=17    [pure, P1 moved]
     step 2  (a,c)            W=25    S=4     F=21    [pure, P2 moved]
-    step 3  (3/4,0,1/4 ; c)  W=25.25 S=0.75  F=24.5  [mixed SE, P1 LP]
+    step 3  (3/4,0,1/4 ; c)  W=25.25 S=0.75  F=24.5  [mixed WSE, P1 LP]
 
-Uniform start (paper tab:demo3_unif) reaches the same mixed SE in the same
+Uniform start (extra check, not in the paper) reaches the same mixed WSE in the same
 three steps, merging with the Nash trajectory at (a,c):
     step 0  (unif,unif)      W=14.56 (131/9)  S=2.44 (22/9)  F=12.11 (109/9)
     step 1  (a,unif)         W=21.33 (64/3)   S=1.67 (5/3)   F=19.67 (59/3)
     step 2  (a,c)            = Nash trajectory step 2
     step 3  (3/4,0,1/4 ; c)  = Nash trajectory step 3
-Recovery = (F(SE) - F(Nash)) / (F(OPT) - F(Nash)) = (24.5-10)/(23-10) = 14.5/13...
+Recovery = (F(WSE) - F(Nash)) / (F(OPT) - F(Nash)) = (24.5-10)/(23-10) = 14.5/13...
   note F(OPT=(c,c)) = W - S = 26 - (B-W); B at (c,c) = BR1+BR2 = 15+14 = 29, S=3,
   F=26-3=23. So recovery vs F: (24.5-10)/(23-10) = 14.5/13 ~ 1.12 (>100% because
-  F(OPT) < F(SE): OPT is not F_alpha-max). The paper reports SW recovery 95.3%:
+  F(OPT) < F(WSE): OPT is not F_alpha-max). The paper reports SW recovery 95.3%:
   (25.25-10)/(26-10) = 15.25/16 = 0.953.
 
-Also verifies the pure-strategy restriction (paper Appendix I: vertex-check
-BlockAscent halts at (c,c), the unique pure SE, from all nine pure starts;
-(c,c) is a full SE iff alpha <= 4/3) and the mixed-recommendation arithmetic
-(paper Appendix J: kink premium, ex-post budget, drift cost).
+Also verifies the pure-strategy restriction (paper Appendix G: vertex-check
+BlockAscent halts at (c,c), the unique pure WSE, from all nine pure starts;
+(c,c) is a full WSE iff alpha <= 4/3) and the mixed-recommendation arithmetic
+(paper Appendix H: kink premium, ex-post budget, drift cost).
 
 Run:  python3 exp2_matrix_demo.py   (from this code/ directory)
 """
@@ -113,7 +113,7 @@ def main():
 
     # ── Print trajectory ────────────────────────────────────────────────────
     print("=" * 72)
-    print(f"Experiment 2: BlockAscent on 2x3x3 matrix  "
+    print(f"Worked example: BlockAscent on 2x3x3 matrix  "
           f"(alpha={PAPER_ALPHA}, F_2 = SW - S)")
     print("=" * 72)
     print(f"{'step':>4}  {'mover':>5}  {'W':>7}  {'S':>6}  {'F':>7}  note")
@@ -135,8 +135,8 @@ def main():
     w_se = social_welfare(U, sigma)
     s_se = S(U, sigma)
     f_se = F_alpha(U, sigma, PAPER_ALPHA)
-    print(f"SE     final     {fmt_sigma(sigma[0])+' ; '+fmt_sigma(sigma[1]):>22}  "
-          f"{w_se:7.2f}  {s_se:6.2f}  {f_se:7.2f}  [mixed SE]")
+    print(f"WSE    final     {fmt_sigma(sigma[0])+' ; '+fmt_sigma(sigma[1]):>22}  "
+          f"{w_se:7.2f}  {s_se:6.2f}  {f_se:7.2f}  [mixed WSE]")
     f_opt = F_alpha(U, sigma_opt, PAPER_ALPHA)
     print(f"OPT    (c,c)    {'(c) ; (c)':>22}  {w_opt:7.2f}  "
           f"{S(U, sigma_opt):6.2f}  {f_opt:7.2f}")
@@ -151,23 +151,23 @@ def main():
         ("Nash W=10",            abs(w0 - 10.0) < 1e-9),
         ("Nash S=0",             abs(s0) < 1e-9),
         ("Nash F=10",            abs(f0 - 10.0) < 1e-9),
-        ("SE W=25.25",           abs(w_se - 25.25) < 1e-6),
-        ("SE S=0.75",            abs(s_se - 0.75) < 1e-6),
-        ("SE F=24.5",            abs(f_se - 24.5) < 1e-6),
-        ("SE P1 mixed (3/4,0,1/4)",
+        ("WSE W=25.25",          abs(w_se - 25.25) < 1e-6),
+        ("WSE S=0.75",           abs(s_se - 0.75) < 1e-6),
+        ("WSE F=24.5",           abs(f_se - 24.5) < 1e-6),
+        ("WSE P1 mixed (3/4,0,1/4)",
          abs(sigma[0][0] - 0.75) < 1e-6 and abs(sigma[0][1]) < 1e-6
          and abs(sigma[0][2] - 0.25) < 1e-6),
-        ("SE P2 = c (pure)",     abs(sigma[1][2] - 1.0) < 1e-9),
+        ("WSE P2 = c (pure)",    abs(sigma[1][2] - 1.0) < 1e-9),
         ("OPT F=23 (not F-max)", abs(f_opt - 23.0) < 1e-6),
-        ("F(SE) > F(OPT)",       f_se > f_opt),     # BA climbs F, stops at SE not OPT
+        ("F(WSE) > F(OPT)",      f_se > f_opt),     # BA climbs F, stops at WSE not OPT
         ("SW recovery 95.3%",
          abs((w_se - w0) / (w_opt - w0) - 0.953) < 1e-3),
         ("3 accepted steps",     info['steps'] == 3),
         ("converged",            info['converged']),
     ]
-    # ── Uniform start (paper tab:demo3_unif) ───────────────────────────────
+    # ── Uniform start (extra check) ───────────────────────────────
     print("\n" + "=" * 72)
-    print("UNIFORM START (paper tab:demo3_unif)")
+    print("UNIFORM START (extra check)")
     print("=" * 72)
     unif = [np.full(3, 1.0 / 3), np.full(3, 1.0 / 3)]
     w_u, s_u, f_u = social_welfare(U, unif), S(U, unif), F_alpha(U, unif, PAPER_ALPHA)
@@ -188,16 +188,16 @@ def main():
          abs(info_u['history'][1]['W'] - 25.0) < 1e-9
          and abs(info_u['history'][1]['S'] - 4.0) < 1e-9),
         ("uniform 3 accepted steps", info_u['steps'] == 3),
-        ("uniform same mixed SE as Nash start",
+        ("uniform same mixed WSE as Nash start",
          np.allclose(sig_u[0], sigma[0]) and np.allclose(sig_u[1], sigma[1])),
         ("uniform monotone F",
          all(info_u['history'][i]['F'] < info_u['history'][i + 1]['F']
              for i in range(len(info_u['history']) - 1))),
     ]
 
-    # ── Pure-strategy restriction (paper Appendix I) ───────────────────────
+    # ── Pure-strategy restriction (paper Appendix G) ───────────────────────
     print("\n" + "=" * 72)
-    print("PURE-STRATEGY RESTRICTION (paper App. I: vertex-check BlockAscent)")
+    print("PURE-STRATEGY RESTRICTION (paper App. G: vertex-check BlockAscent)")
     print("=" * 72)
 
     def pure_block_ascent(start, alpha):
@@ -232,8 +232,8 @@ def main():
             halt_f = F_alpha(U, x, PAPER_ALPHA)
     print(f"pure BA from all 9 pure starts halts at: {sorted(halt_prof)}, F={halt_f:.1f}")
 
-    # (c,c) is the unique profile with no improving *pure* deviation (pure SE),
-    # yet at alpha=2 it is not an SE: the mixed deviation (x1*, c) beats it.
+    # (c,c) is the unique profile with no improving *pure* deviation (pure WSE),
+    # yet at alpha=2 it is not a WSE: the mixed deviation (x1*, c) beats it.
     x_cc = [np.eye(3)[2], np.eye(3)[2]]
     pure_se = []
     for a1 in range(3):
@@ -250,34 +250,34 @@ def main():
                         improves = True
             if not improves:
                 pure_se.append((a1, a2))
-    print(f"pure SEs (no improving pure deviation): {pure_se}")
+    print(f"pure WSEs (no improving pure deviation): {pure_se}")
 
-    # alpha boundary: (c,c) in SE_alpha iff alpha <= 4/3
+    # alpha boundary: (c,c) is a WSE iff alpha <= 4/3
     def is_se(x0, alpha):
         _, info = block_ascent(U, alpha, [s.copy() for s in x0], eps=1e-8)
         return info['steps'] == 0
 
     grid = [(a, is_se(x_cc, a)) for a in (1.0, 1.3, 4/3, 1.35, 1.5, 2.0)]
-    print("(c,c) SE status: " + ", ".join(f"a={a:.3f}:{s}" for a, s in grid))
+    print("(c,c) WSE status: " + ", ".join(f"a={a:.3f}:{s}" for a, s in grid))
 
-    # ── Mixed-recommendation arithmetic (paper Appendix J) ─────────────────
+    # ── Mixed-recommendation arithmetic (paper Appendix H) ─────────────────
     print("\n" + "=" * 72)
-    print("MIXED RECOMMENDATION ARITHMETIC (paper App. J)")
+    print("MIXED RECOMMENDATION ARITHMETIC (paper App. H)")
     print("=" * 72)
     x_se = [np.array([0.75, 0.0, 0.25]), np.eye(3)[2]]
     g2 = best_response_payoff(U, x_se, 1) - (0.75 * 10 + 0.25 * 14)
     x_drift = [np.eye(3)[0], np.eye(3)[2]]  # player 1 drifts to pure a
-    print(f"P2 deviation gain at SE (kink): {g2:.3f}  -> t_2 = prem only")
+    print(f"P2 deviation gain at WSE (kink): {g2:.3f}  -> t_2 = prem only")
     print(f"ex-post budget: 0.75*0 + 0.25*3 = {0.75*0 + 0.25*3:.2f} (== ex-ante core 0.75)")
     print(f"drift (a,c): S={S(U, x_drift):.2f}, F={F_alpha(U, x_drift, PAPER_ALPHA):.1f}")
 
     checks += [
         ("pure BA halts at (c,c) from all 9 starts",
          halt_prof == {(2, 2)} and abs(halt_f - 23.0) < 1e-9),
-        ("(c,c) is the unique pure SE", pure_se == [(2, 2)]),
-        ("(c,c) not a full SE at alpha=2 (vertex gap 1.5)",
+        ("(c,c) is the unique pure WSE", pure_se == [(2, 2)]),
+        ("(c,c) not a full WSE at alpha=2 (vertex gap 1.5)",
          not is_se(x_cc, PAPER_ALPHA)),
-        ("(c,c) SE iff alpha <= 4/3",
+        ("(c,c) WSE iff alpha <= 4/3",
          all(s == (a <= 4/3 + 1e-9) for a, s in grid)),
         ("P2 kink: deviation gain exactly 0", abs(g2) < 1e-12),
         ("ex-post budget = ex-ante core (0.75)",

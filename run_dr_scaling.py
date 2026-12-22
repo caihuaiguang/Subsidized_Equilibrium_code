@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Demand-response scaling experiment: BlockAscent on the continuous DR game.
+"""Demand-response scaling: BlockAscent on the continuous DR game.
 
 Continuous setting: x_i >= 0 (no grid, no upper bound), per the paper's DR
-section (Experiment 3). BlockAscent (Algorithm 1) is block-coordinate ascent on
+case study (Section 7.3). BlockAscent (Algorithm 1) is block-coordinate ascent on
 F_alpha = SW - (alpha-1)*S: each step updates one player to the global coordinate
 maximum of F_alpha, strictly increasing it (F_alpha is a Lyapunov function).
 
@@ -17,14 +17,14 @@ form, not the generic LP of Section "Algorithm: BlockAscent".
 B is faithful: BR_i = max_{x_i>=0} u_i(x_i, x_{-i}), clipped to the non-negative
 half-line (the only constraint). Nash initialisation (Proposition: welfare
 non-regression). Reference points OPT/Nash are computed in the continuous
-setting (Gauss-Seidel best-response / L-BFGS-B here; the Appendix H closed
+setting (Gauss-Seidel best-response / L-BFGS-B here; the Appendix F closed
 forms are verified against them in verify_dr_closed_forms.py).
 
 Outputs results/dr_scaling.csv with columns:
-  n, seed, SW_OPT, SW_Nash, SW_SE, S_SE, steps_SE, alpha_min,
-  SW_NE_over_OPT, F_SE_over_OPT, time_s, X_Nash, X_OPT, X_SE, converged
+  n, seed, SW_OPT, SW_Nash, SW_WSE, S_WSE, steps_WSE, alpha_min,
+  SW_NE_over_OPT, F_WSE_over_OPT, time_s, X_Nash, X_OPT, X_WSE, converged
 where SW_NE_over_OPT = SW_Nash / SW_OPT
-      F_SE_over_OPT  = F_2(SE) / SW_OPT,  F_2(SE) = SW_SE - S_SE  (paper alpha=2)
+      F_WSE_over_OPT  = F_2(WSE) / SW_OPT,  F_2(WSE) = SW_WSE - S_WSE  (paper alpha=2)
 """
 import os
 import sys
@@ -144,9 +144,9 @@ def block_ascent(omega, gamma, x0, paper_alpha, eps=1e-7, max_iter=2000000,
 
     Each sweep, update one player at a time to argmax_{x_i>=0} F_alpha; accept iff
     it strictly improves F_alpha by more than eps (break on first accept, restart
-    round-robin). Terminates when a full sweep yields no improvement => eps-SE.
-    Returns (x_se, steps, converged): converged is True only when a full sweep
-    found no eps-improving coordinate move (genuine local SE); False if max_iter
+    round-robin). Terminates when a full sweep yields no improvement => eps-WSE.
+    Returns (x_wse, steps, converged): converged is True only when a full sweep
+    found no eps-improving coordinate move (genuine local WSE); False if max_iter
     was hit without convergence.
     """
     n = len(omega); x = x0.astype(float).copy(); steps = 0; converged = False
@@ -192,13 +192,13 @@ def opt(omega, gamma, a=A_PAR, b=B_PAR):
 
 
 def alpha_min(omega, gamma, a=A_PAR, b=B_PAR, n_iters=60):
-    """Smallest paper-alpha at which the Nash profile is an SE (SE = Nash).
+    """Smallest paper-alpha at which the Nash profile is a WSE (WSE = Nash).
 
     At the Nash profile x_NE, for each unilateral level x_i that i could play,
-    SE requires F_alpha to not improve over the Nash x_i. We
+    WSE requires F_alpha to not improve over the Nash x_i. We
     binary-search the smallest alpha for which no single-player coordinate move
     improves F_alpha at x_NE -- i.e. x_NE is a coordinate maximum of F_alpha.
-    Returns np.inf if no finite alpha makes Nash an SE (Nash is never SE here)."""
+    Returns np.inf if no finite alpha makes Nash a WSE (Nash is never a WSE here)."""
     x_ne = nash(omega, gamma, a, b)
     n = len(omega)
     # check whether at very large alpha Nash is a coord max
@@ -229,37 +229,37 @@ def run_one(n, seed):
     x_nash = nash(omega, gamma)
     x_opt = opt(omega, gamma)
     t0 = time.time()
-    x_se, steps, converged = block_ascent(omega, gamma, x_nash, PAPER_ALPHA)
+    x_wse, steps, converged = block_ascent(omega, gamma, x_nash, PAPER_ALPHA)
     dt = time.time() - t0
 
     SW_opt = sw(x_opt, omega, gamma)
     SW_nash = sw(x_nash, omega, gamma)
-    SW_se = sw(x_se, omega, gamma)
-    S_se = S(x_se, omega, gamma)
+    SW_wse = sw(x_wse, omega, gamma)
+    S_wse = S(x_wse, omega, gamma)
     S_nash = S(x_nash, omega, gamma)
-    F_se = SW_se - S_se                       # F_2(SE) = SW(SE) - S(SE), paper alpha=2
+    F_wse = SW_wse - S_wse                       # F_2(WSE) = SW(WSE) - S(WSE), paper alpha=2
     F_nash = SW_nash - S_nash                  # = SW(Nash) (S=0 at Nash in the eta->0 core form)
     am = alpha_min(omega, gamma)
 
-    # Welfare-ordering audit: SE never below Nash, never above OPT.
-    order_ok = (SW_se >= SW_nash - 1e-6) and (SW_se <= SW_opt + 1e-6)
+    # Welfare-ordering audit: WSE never below Nash, never above OPT.
+    order_ok = (SW_wse >= SW_nash - 1e-6) and (SW_wse <= SW_opt + 1e-6)
     # F_alpha monotonicity (BA never regresses F_alpha from Nash init).
-    mono_ok = F_se >= F_nash - 1e-6
+    mono_ok = F_wse >= F_nash - 1e-6
     # Nash is a true fixed point: S(Nash) = 0.
     nash_ok = abs(S_nash) < 1e-4
 
     sw_ne_over_opt = SW_nash / SW_opt if abs(SW_opt) > 1e-12 else float('nan')
-    f_se_over_opt = F_se / SW_opt if abs(SW_opt) > 1e-12 else float('nan')
+    f_wse_over_opt = F_wse / SW_opt if abs(SW_opt) > 1e-12 else float('nan')
 
     return {
         'n': n, 'seed': seed,
-        'SW_OPT': SW_opt, 'SW_Nash': SW_nash, 'SW_SE': SW_se,
-        'S_SE': S_se, 'S_Nash': S_nash, 'F_SE': F_se, 'F_Nash': F_nash,
-        'steps_SE': steps, 'alpha_min': am,
-        'SW_NE_over_OPT': sw_ne_over_opt, 'F_SE_over_OPT': f_se_over_opt,
+        'SW_OPT': SW_opt, 'SW_Nash': SW_nash, 'SW_WSE': SW_wse,
+        'S_WSE': S_wse, 'S_Nash': S_nash, 'F_WSE': F_wse, 'F_Nash': F_nash,
+        'steps_WSE': steps, 'alpha_min': am,
+        'SW_NE_over_OPT': sw_ne_over_opt, 'F_WSE_over_OPT': f_wse_over_opt,
         'time_s': dt,
         'X_Nash': float(x_nash.sum()), 'X_OPT': float(x_opt.sum()),
-        'X_SE': float(x_se.sum()),
+        'X_WSE': float(x_wse.sum()),
         'converged': bool(converged),
         '_order_ok': order_ok, '_mono_ok': mono_ok, '_nash_ok': nash_ok,
     }
@@ -280,8 +280,8 @@ def main():
     print("=" * 78)
     header = ("{:>4} {:>4} {:>10} {:>10} {:>10} {:>9} {:>7} {:>8} "
               "{:>13} {:>13} {:>9} {:>8}").format(
-        "n", "seed", "SW_OPT", "SW_Nash", "SW_SE", "S_SE", "steps",
-        "alpha_m", "SW_NE/OPT", "F_SE/OPT", "time_s", "conv")
+        "n", "seed", "SW_OPT", "SW_Nash", "SW_WSE", "S_WSE", "steps",
+        "alpha_m", "SW_NE/OPT", "F_WSE/OPT", "time_s", "conv")
     print(header)
     print("-" * len(header))
 
@@ -292,9 +292,9 @@ def main():
             rows.append(r)
             print("{:>4} {:>4} {:10.4f} {:10.4f} {:10.4f} {:9.4f} {:7d} "
                   "{:8.3f} {:13.6f} {:13.6f} {:9.3f} {:>8}".format(
-                      r['n'], r['seed'], r['SW_OPT'], r['SW_Nash'], r['SW_SE'],
-                      r['S_SE'], r['steps_SE'], r['alpha_min'],
-                      r['SW_NE_over_OPT'], r['F_SE_over_OPT'],
+                      r['n'], r['seed'], r['SW_OPT'], r['SW_Nash'], r['SW_WSE'],
+                      r['S_WSE'], r['steps_WSE'], r['alpha_min'],
+                      r['SW_NE_over_OPT'], r['F_WSE_over_OPT'],
                       r['time_s'], str(r['converged'])))
 
     # ── Audits ─────────────────────────────────────────────────────────────
@@ -304,26 +304,26 @@ def main():
     mono_ok = all(r['_mono_ok'] for r in rows)
     print("  S(Nash)=0 (Nash fixed point) for all 15:      %s"
           % ("ALL OK" if nash_ok else "FAIL"))
-    print("  SW(Nash) <= SW(SE) <= SW(OPT) for all 15:      %s"
+    print("  SW(Nash) <= SW(WSE) <= SW(OPT) for all 15:      %s"
           % ("ALL OK" if order_ok else "FAIL"))
-    print("  F_2(SE) >= F_2(Nash) (BA monotone) for all 15: %s"
+    print("  F_2(WSE) >= F_2(Nash) (BA monotone) for all 15: %s"
           % ("ALL OK" if mono_ok else "FAIL"))
     if not (nash_ok and order_ok and mono_ok):
         print("\nAUDIT FAILED — aborting (no CSV written).")
         sys.exit(1)
 
     # ── Write CSV ──────────────────────────────────────────────────────────
-    fields = ["n", "seed", "SW_OPT", "SW_Nash", "SW_SE", "S_SE", "steps_SE",
-              "alpha_min", "SW_NE_over_OPT", "F_SE_over_OPT", "time_s",
-              "X_Nash", "X_OPT", "X_SE", "converged"]
+    fields = ["n", "seed", "SW_OPT", "SW_Nash", "SW_WSE", "S_WSE", "steps_WSE",
+              "alpha_min", "SW_NE_over_OPT", "F_WSE_over_OPT", "time_s",
+              "X_Nash", "X_OPT", "X_WSE", "converged"]
     with open(out_csv, 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(fields)
         for r in rows:
-            w.writerow([r['n'], r['seed'], r['SW_OPT'], r['SW_Nash'], r['SW_SE'],
-                        r['S_SE'], r['steps_SE'], r['alpha_min'],
-                        r['SW_NE_over_OPT'], r['F_SE_over_OPT'], r['time_s'],
-                        r['X_Nash'], r['X_OPT'], r['X_SE'], str(r['converged'])])
+            w.writerow([r['n'], r['seed'], r['SW_OPT'], r['SW_Nash'], r['SW_WSE'],
+                        r['S_WSE'], r['steps_WSE'], r['alpha_min'],
+                        r['SW_NE_over_OPT'], r['F_WSE_over_OPT'], r['time_s'],
+                        r['X_Nash'], r['X_OPT'], r['X_WSE'], str(r['converged'])])
     print("\nWrote %d rows to %s" % (len(rows), out_csv))
 
     # ── Medians ────────────────────────────────────────────────────────────
@@ -334,12 +334,12 @@ def main():
         g[r['n']].append(r)
     print("\n=== MEDIANS (paper alpha=%.1f) ===" % PAPER_ALPHA)
     print("{:>4} {:>10} {:>10} {:>9} {:>7} {:>7}".format(
-        "n", "SW_NE/OPT", "F_SE/OPT", "S_SE", "steps", "time_s"))
+        "n", "SW_NE/OPT", "F_WSE/OPT", "S_WSE", "steps", "time_s"))
     for n in sorted(g):
         m = lambda k: statistics.median([r[k] for r in g[n]])
         print("{:>4} {:10.4f} {:10.4f} {:9.4f} {:7.0f} {:7.3f}".format(
-            n, m('SW_NE_over_OPT'), m('F_SE_over_OPT'), m('S_SE'),
-            m('steps_SE'), m('time_s')))
+            n, m('SW_NE_over_OPT'), m('F_WSE_over_OPT'), m('S_WSE'),
+            m('steps_WSE'), m('time_s')))
 
 
 if __name__ == '__main__':

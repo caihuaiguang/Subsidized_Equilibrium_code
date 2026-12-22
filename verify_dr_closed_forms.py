@@ -2,7 +2,7 @@
 """Numerically verify the DR closed forms against run_dr_scaling.py (ground truth).
 
 For n in {10,20,100}, seed 0: check that the closed-form Nash / OPT (active-set
-fixed points, paper Appendix H) match the code's iterative/numerical solutions
+fixed points, paper Appendix F) match the code's iterative/numerical solutions
 (Gauss-Seidel / L-BFGS-B), that B agrees with its algebraic rearrangement,
 that the code's coordinate gradient matches central finite differences of
 F_alpha, and probe the alpha_min=inf mechanism at Nash. Ends with

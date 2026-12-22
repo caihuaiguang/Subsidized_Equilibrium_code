@@ -1,0 +1,175 @@
+CE / CCE / welfare benchmarks -- Welfare-Stability Equilibrium paper
+script: ce_exp2_pd.py
+scipy linprog method=highs; all numbers recomputed from payoff matrices
+
+SOURCE CHECK: Exp2 matrix identical in exp2_matrix_demo.py, exp2_lp_verify.py, paper Section 7.2:
+  (a,a)=(5,14) (a,b)=(7,13) (a,c)=(15,10)
+  (b,a)=(7,3)  (b,b)=(10,1) (b,c)=(5,0)
+  (c,a)=(1,2)  (c,b)=(12,0) (c,c)=(12,14)
+PD: B=(0,-5,-9,-15): (C,C)=(-5,-5) (C,D)=(-15,0) (D,C)=(0,-15) (D,D)=(-9,-9)
+    (defector earns 0, cooperator -15; the transposed (C,D)/(D,C) listing gives identical numbers)
+==========================================================================
+GAME: 1  Worked example, 3x3 bimatrix (sec:demo3)
+==========================================================================
+rows = P1 ['a', 'b', 'c'], cols = P2 ['a', 'b', 'c'], cell (u1,u2)
+  P1=a  (5,14)  (7,13)  (15,10)
+  P1=b  (7,3)  (10,1)  (5,0)
+  P1=c  (1,2)  (12,0)  (12,14)
+SW table:
+  P1=a  19  20  25
+  P1=b  10  11  5
+  P1=c  3  12  26
+
+(c) max pure-profile SW = 26.0000 at (c,c)
+(d) max product-distribution SW = 26.0000  (lattice step 1/20; 200k random Dirichlet max 25.2897)
+    attained at x1=[0. 0. 1.], x2=[0. 0. 1.]
+    (d)==(c): True
+(e) NE = (b,a)  [unique NE per exp2_lp_verify.py support enumeration]  SW(NE) = 10.0000
+    best unilateral deviation gain: P1 0.0000, P2 0.0000 (both <= 0 => NE confirmed)
+(a) welfare-max CE value = 10.0000
+    optimal CE non-zero cells: pi(b,a)=1.0000
+    CE feasibility re-check of returned pi: min constraint 0.000e+00
+    cells that can be positive in some CE:
+      pi(b,a) can reach 1.0000
+(b1) CCE with the conditional (CE-identical) constraint system:
+     identical LP by construction -> value = 10.0000
+(b2) CCE, Papadimitriou-Roughgarden / Moulin-Vial form (commit to pure a_i'): value = 22.2447
+     optimal CCE-PR non-zero cells: pi(a,c)=0.5629, pi(b,b)=0.1995, pi(c,b)=0.0143, pi(c,c)=0.2233
+     feasibility re-check: min constraint 0.000e+00
+     relaxation check val(b2) >= val(a): True
+     cells that can be positive in some CCE-PR:
+       pi(a,a) can reach 0.8037
+       pi(a,b) can reach 0.4808
+       pi(a,c) can reach 0.5698
+       pi(b,a) can reach 1.0000
+       pi(b,b) can reach 0.6667
+       pi(b,c) can reach 0.1729
+       pi(c,a) can reach 0.1817
+       pi(c,b) can reach 0.1968
+       pi(c,c) can reach 0.4973
+SANITY CHECKS
+  1. SW(NE) 10.0000 <= CE value 10.0000: True
+  2. CE value 10.0000 <= max pure SW 26.0000: True
+  3. NE point delta_NE is CE-feasible (min constraint 0.000e+00 >= -1e-9): True
+     NE point is CCE-PR-feasible (min constraint 0.000e+00 >= -1e-9): True
+  4. sum(pi_CE)=1.000000, min(pi_CE)=-0.000e+00
+==========================================================================
+GAME: 2  Prisoner's Dilemma, B=(0,-5,-9,-15) (intro / sec 4.3)
+==========================================================================
+rows = P1 ['C', 'D'], cols = P2 ['C', 'D'], cell (u1,u2)
+  P1=C  (-5,-5)  (-15,0)
+  P1=D  (0,-15)  (-9,-9)
+SW table:
+  P1=C  -10  -15
+  P1=D  -15  -18
+
+(c) max pure-profile SW = -10.0000 at (C,C)
+(d) max product-distribution SW = -10.0000  (lattice step 1/20; 200k random Dirichlet max -10.0132)
+    attained at x1=[1. 0.], x2=[1. 0.]
+    (d)==(c): True
+(e) NE = (D,D)  [D strictly dominant -> unique NE]  SW(NE) = -18.0000
+    best unilateral deviation gain: P1 0.0000, P2 0.0000 (both <= 0 => NE confirmed)
+(a) welfare-max CE value = -18.0000
+    optimal CE non-zero cells: pi(D,D)=1.0000
+    CE feasibility re-check of returned pi: min constraint 0.000e+00
+    cells that can be positive in some CE:
+      pi(D,D) can reach 1.0000
+(b1) CCE with the conditional (CE-identical) constraint system:
+     identical LP by construction -> value = -18.0000
+(b2) CCE, Papadimitriou-Roughgarden / Moulin-Vial form (commit to pure a_i'): value = -18.0000
+     optimal CCE-PR non-zero cells: pi(D,D)=1.0000
+     feasibility re-check: min constraint 0.000e+00
+     relaxation check val(b2) >= val(a): True
+     cells that can be positive in some CCE-PR:
+       pi(D,D) can reach 1.0000
+SANITY CHECKS
+  1. SW(NE) -18.0000 <= CE value -18.0000: True
+  2. CE value -18.0000 <= max pure SW -10.0000: True
+  3. NE point delta_NE is CE-feasible (min constraint 0.000e+00 >= -1e-9): True
+     NE point is CCE-PR-feasible (min constraint 0.000e+00 >= -1e-9): True
+  4. sum(pi_CE)=1.000000, min(pi_CE)=-0.000e+00
+==========================================================================
+PD analytic cross-check: gain from deviating C->D when recommended C
+==========================================================================
+  opponent C w.p. p=0.00: gain = 6.0000  (6-p = 6.0000)  >0: True
+  opponent C w.p. p=0.25: gain = 5.7500  (6-p = 5.7500)  >0: True
+  opponent C w.p. p=0.50: gain = 5.5000  (6-p = 5.5000)  >0: True
+  opponent C w.p. p=0.75: gain = 5.2500  (6-p = 5.2500)  >0: True
+  opponent C w.p. p=1.00: gain = 5.0000  (6-p = 5.0000)  >0: True
+  => no CE/CCE can recommend C to either player; CE=CCE={delta_DD}
+==========================================================================
+Exp2: WSE anchor recomputation and comparison
+==========================================================================
+WSE x1=(3/4,0,1/4), P2=c:
+  SW = 25.2500 (paper 25.25)
+  BR1 = 15.0000, BR2 = 11.0000, B = 26.0000
+  S = B - SW = 0.7500 (paper 0.75)
+  F_2(alpha=2) = SW - S = 24.5000 (paper 24.5)
+
+COMPARISON (Exp2):
+  welfare-max CE           = 10.0000
+  welfare-max CCE (PR)     = 22.2447
+  max product-dist SW (d)  = 26.0000  (attained at pure (c,c))
+  SW(WSE product dist)      = 25.2500
+  F_2(WSE)                  = 24.5000
+  SW(NE)                   = 10.0000
+  => CE welfare exceeds F_2(WSE)=24.5?  NO
+  => CE welfare exceeds SW(WSE)=25.25?  NO
+  => CCE-PR welfare exceeds F_2(WSE)?   NO
+  => (c) max pure SW = 26.0000 != 25.25, so the WSE does NOT attain the
+     product-distribution welfare optimum; it attains 25.2500 (95.3% of
+     the Nash->OPT gap) and is the F_2 optimum (24.5 > 23 = F_2(c,c)).
+  => WSE welfare gap over CE: 25.2500 - 10.0000 = +15.2500
+Is the WSE product distribution pi = x1 (x) delta_c a CE? min constraint = -0.7500  => NO (P1, recommended c, gains 15-12=3 by deviating to a)
+Is it a CCE-PR? min constraint = -0.7500  => NO
+==========================================================================
+EXACT CERTIFICATES (Exp2, fraction arithmetic)
+==========================================================================
+candidate CCE-PR optimum: pi(a,c)=237/421, pi(b,b)=84/421, pi(c,b)=6/421, pi(c,c)=94/421
+  feasibility (exact fractions):
+    P1 commits a  = 0 (0.000000)  >=0: True
+    P1 commits b  = 3040/421 (7.220903)  >=0: True
+    P1 commits c  = 543/421 (1.289786)  >=0: True
+    P2 commits a  = 0 (0.000000)  >=0: True
+    P2 commits b  = 605/421 (1.437055)  >=0: True
+    P2 commits c  = 0 (0.000000)  >=0: True
+  exact SW = 9365/421 = 22.2446555819  (matches LP: True)
+dual certificate: y(P1->a)=1687/421, y(P2->a)=290/421, y(P2->c)=253/421, mu=9365/421 (all other y=0)
+    cell (a,a): SW+(R^T y) = 21.40380047505938 <= mu: True  
+    cell (a,b): SW+(R^T y) = 21.114014251781473 <= mu: True  
+    cell (a,c): SW+(R^T y) = 22.244655581947743 <= mu: True  SUPPORT
+    cell (b,a): SW+(R^T y) = 19.817102137767222 <= mu: True  
+    cell (b,b): SW+(R^T y) = 22.244655581947743 <= mu: True  SUPPORT
+    cell (b,c): SW+(R^T y) = -37.13776722090261 <= mu: True  
+    cell (c,a): SW+(R^T y) = -20.239904988123516 <= mu: True  
+    cell (c,b): SW+(R^T y) = 22.244655581947743 <= mu: True  SUPPORT
+    cell (c,c): SW+(R^T y) = 22.244655581947743 <= mu: True  SUPPORT
+  dual feasibility (y>=0, all rows): True
+  => by LP duality the welfare-max CCE-PR value is EXACTLY 9365/421 = 22.2446555819, and the optimum is unique (all non-support cells strict,
+     all positive duals force the three rows to bind).
+  exact certificate valid: True
+Exp2 CE uniqueness (analytic chain, all constraints ">= 0"):
+  P2 rec b, dev a : -pi(ab) - 2 pi(bb) - 2 pi(cb) >= 0  =>  pi(ab)=pi(bb)=pi(cb)=0
+  P1 rec c, dev a : -4 pi(ca) + 5 pi(cb) - 3 pi(cc) >= 0  =>  pi(ca)=pi(cc)=0
+  P2 rec c, dev a : -4 pi(ac) - 3 pi(bc) + 12 pi(cc) >= 0  =>  pi(ac)=pi(bc)=0
+  P1 rec a, dev b : -2 pi(aa) - 3 pi(ab) + 10 pi(ac) >= 0  =>  pi(aa)=0
+  remaining mass: pi(ba)=1.  So CE = {delta_(b,a)} (the pure NE), SW=10; matches the LP cell sweep.
+==========================================================================
+SUMMARY (4 decimals)
+==========================================================================
+                                         Exp2 3x3         PD
+(a) welfare-max CE                        10.0000   -18.0000
+(b1) CCE, conditional form (=CE)          10.0000   -18.0000
+(b2) CCE, PR/Moulin-Vial form             22.2447   -18.0000
+(c) max pure-profile SW                   26.0000   -10.0000
+(d) max product-distribution SW           26.0000   -10.0000
+(e) SW(NE)                                10.0000   -18.0000
+
+Exact values: Exp2 CE = 10 exactly (unique: delta_(b,a)).
+Exp2 CCE-PR = 9365/421 = 22.2446555819 exactly (pi(a,c)=237/421, pi(b,b)=84/421,
+  pi(c,b)=6/421, pi(c,c)=94/421; certified by exact dual y=(1687,0,0,290,0,253)/421).
+PD: CE = CCE-PR = -18 exactly (unique: delta_(D,D)).
+
+Exp2 WSE anchor: SW=25.25, S=0.75, F_2=24.5 -- recomputed: SW=25.2500 S=0.7500 F_2=24.5000
+PD WSE context: SW(CC)=-10 > SW(DD)=-18; CE=CCE={DD} => both correlated solution concepts stay at the Nash outcome.
+DONE. All LPs solved with scipy linprog method=highs (status 0).

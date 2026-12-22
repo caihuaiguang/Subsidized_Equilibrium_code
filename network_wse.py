@@ -1,5 +1,5 @@
 """
-Network / polymatrix Subsidized-Equilibrium engine (with optional self-payoffs).
+Network / polymatrix Welfare-Stability-Equilibrium engine (with optional self-payoffs).
 
 BlockAscent (the paper's Algorithm 1) for *polymatrix* (pairwise-additive)
 games on networks, using a LOCAL coordinate LP that does NOT materialise the
@@ -21,11 +21,11 @@ Conventions (match algorithms/core.py, paper convention throughout)
 -------------------------------------------------------------------
   alpha = the paper's marginal cost of public funds (alpha >= 1):
           F_alpha = SW - (alpha-1)*S = alpha*SW - (alpha-1)*B.
-          alpha = 1 <=> frictionless transfers (F_1 = SW, welfare optimum);
+          alpha = 1 <=> frictionless subsidies (F_1 = SW, welfare optimum);
           alpha -> inf <=> Nash.
   SW=sum_i E[u_i]; BR_i=max_{a_i} E_{sigma_-i}[u_i]; B=sum_i BR_i; S=B-SW>=0.
-  F_alpha = SW - (alpha-1)*S.  ``network_lp_bca`` block-coordinate-maximises
-  F_alpha (the function name predates the paper's BlockAscent renaming).
+  F_alpha = SW - (alpha-1)*S.  ``network_lp_bca`` runs BlockAscent (the
+  paper's Algorithm 1) on network games.
 
 Locality: player i's coordinate LP needs only neighbours of i + selfP[i]; it
 has m_i + deg(i) variables and O(deg(i)*m) constraint rows, independent of n.

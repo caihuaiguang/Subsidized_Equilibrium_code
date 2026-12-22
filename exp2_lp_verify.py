@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Independent verification of EVERY numeric claim in the paper
-Example ex:exp2_lp (Coordinate LP appendix) and Exp2 body (sec:demo3).
+Example ex:exp2_lp (the coordinate LP) and the worked example (sec:demo3).
 
 All values recomputed from the raw payoff tensor with numpy/scipy.
 Nothing is read from the paper text at runtime.
@@ -318,15 +318,15 @@ print("\n"+"="*78)
 print("CLAIM 13: OPT F=23 < 24.5 (OPT not F_alpha-max)")
 print("="*78)
 F_opt = F_pure(2,2)
-print(f"  F(OPT=(c,c)) = {F_opt}  ; F(SE)=24.5  -> {F_opt < 24.5}")
+print(f"  F(OPT=(c,c)) = {F_opt}  ; F(WSE)=24.5  -> {F_opt < 24.5}")
 rec("F(OPT)=23", 23, F_opt)
-rec("F(OPT)<F(SE)", True, F_opt < 24.5)
+rec("F(OPT)<F(WSE)", True, F_opt < 24.5)
 
 print("\n"+"="*78)
 print("CLAIM 14: 95.3% SW gap recovery = (25.25-10)/(26-10)")
 print("="*78)
 recovery = (sw3 - SW_pure(1,0)) / (SW_pure(2,2) - SW_pure(1,0))
-print(f"  (SW_SE - SW_Nash)/(SW_OPT - SW_Nash) = ({sw3}-{SW_pure(1,0)})/({SW_pure(2,2)}-{SW_pure(1,0)}) = {recovery} = {recovery*100:.3f}%")
+print(f"  (SW_WSE - SW_Nash)/(SW_OPT - SW_Nash) = ({sw3}-{SW_pure(1,0)})/({SW_pure(2,2)}-{SW_pure(1,0)}) = {recovery} = {recovery*100:.3f}%")
 rec("95.3% SW recovery", 0.953, recovery, tol=1e-3)
 
 print("\n"+"="*78)
@@ -335,21 +335,21 @@ print("="*78)
 subsidy_cost = (PAPER_ALPHA - 1) * S3
 gap = sw3 - F3
 print(f"  (alpha-1)*S = (2-1)*{S3} = {subsidy_cost}")
-print(f"  SW_SE - F_SE = {sw3} - {F3} = {gap}")
+print(f"  SW_WSE - F_WSE = {sw3} - {F3} = {gap}")
 print(f"  equal: {abs(subsidy_cost - gap) < 1e-9}")
 rec("subsidy cost (alpha-1)S=0.75", 0.75, subsidy_cost)
 rec("subsidy cost == SW-F gap", True, abs(subsidy_cost - gap) < 1e-9)
 
 print("\n"+"="*78)
-print("CLAIM 16: SE is not NE (P1 wants to revert to a; S=0.75)")
+print("CLAIM 16: WSE is not NE (P1 wants to revert to a; S=0.75)")
 print("="*78)
-# At SE x1=(3/4,0,1/4), P2=c: P1's expected utility per pure action
+# At the WSE x1=(3/4,0,1/4), P2=c: P1's expected utility per pure action
 u1_pure_at_se = [U[i,2,0] for i in range(3)]   # P2 pure c
 print(f"  P1 u1(*, c) = {u1_pure_at_se} -> best is a (15), not the mix's support {{a,c}}")
 # P1's expected utility of the mix vs pure a:
 u1_mix = x @ np.array(u1_pure_at_se)
 print(f"  P1 E[u1] under mix = {u1_mix}; BR1 = 15 (deviate to a) -> S>0 confirms not NE")
-rec("SE not NE (BR1> E[u1] under mix)", True, 15 > u1_mix)
+rec("WSE not NE (BR1> E[u1] under mix)", True, 15 > u1_mix)
 
 print("\n"+"="*78)
 print("SUMMARY")

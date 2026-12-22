@@ -1,5 +1,5 @@
 """
-BlockAscent (block-coordinate ascent on F_alpha) for the Subsidized-Equilibrium
+BlockAscent (block-coordinate ascent on F_alpha) for the Welfare-Stability-Equilibrium
 problem -- the paper's Algorithm 1.
 
 This module implements BlockAscent, which maximises the objective
@@ -10,7 +10,7 @@ over mixed strategy profiles by iteratively solving a linear program (LP)
 for one player at a time (the coordinate LP) while holding the others fixed,
 accepting an update only when it strictly improves F_alpha. F_alpha serves as
 a Lyapunov function (strictly increasing on every accepted step), which
-guarantees termination at an eps-subsidized equilibrium (Theorem thm:conv).
+guarantees termination at an eps-WSE (Theorem thm:conv).
 ``alpha`` is the paper's marginal cost of public funds (alpha >= 1): alpha = 1
 is the welfare optimum, alpha -> inf recovers Nash.
 
@@ -158,7 +158,7 @@ def solve_coordinate_lp(u, sigma, i, alpha, return_status=False):
 def block_ascent(u, alpha, sigma0, eps=1e-8, max_iter=50000,
                  record_history=False):
     """
-    Run BlockAscent (block-coordinate ascent on F_alpha) to find an eps-SE.
+    Run BlockAscent (block-coordinate ascent on F_alpha) to find an eps-WSE.
 
     This is the paper's Algorithm 1.  Each sweep scans the players in order;
     for player i it solves the coordinate LP (the exact coordinate maximum
@@ -168,7 +168,7 @@ def block_ascent(u, alpha, sigma0, eps=1e-8, max_iter=50000,
     open new improvements for players already visited.  The loop terminates
     when a full scan produces no improvement: since the LP maximises exactly,
     no player can then gain more than eps in F_alpha by deviating, which is
-    the eps-SE certificate.
+    the eps-WSE certificate.
 
     Parameters
     ----------
@@ -199,7 +199,7 @@ def block_ascent(u, alpha, sigma0, eps=1e-8, max_iter=50000,
     Returns
     -------
     sigma : list of np.ndarray
-        The final (eps-subsidized equilibrium) strategy profile.
+        The final (eps-WSE) strategy profile.
     info  : dict with the following keys:
         'steps'       : int  — total number of accepted coordinate updates
                        (the quantity bounded by K* in Theorem thm:conv).
@@ -207,7 +207,7 @@ def block_ascent(u, alpha, sigma0, eps=1e-8, max_iter=50000,
         'converged'   : bool — True if the loop ended due to no improvement.
         'lp_failures' : int  — coordinate LPs that failed and fell back to
                        the incumbent strategy.  converged=True is a genuine
-                       eps-SE certificate only when this is 0.
+                       eps-WSE certificate only when this is 0.
         'history'     : list or None — per-step snapshots (None unless
                        record_history=True).  Each snapshot is a dict with
                        keys 'step', 'F', 'W', 'S', 'player'.
@@ -269,7 +269,7 @@ def block_ascent(u, alpha, sigma0, eps=1e-8, max_iter=50000,
                 updated = True
                 break
 
-        # If no player improved in a full pass, the profile is an eps-SE.
+        # If no player improved in a full pass, the profile is an eps-WSE.
         if not updated:
             break
 

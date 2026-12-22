@@ -46,13 +46,13 @@ Braess paradox
 
 Action encoding: 0 = Top, 1 = Bottom, 2 = Middle.
 
-Atomic vs nonatomic (paper Experiment 1 / Appendix app:braess)
+Atomic vs nonatomic (paper Section 7.1 / Appendix app:braess)
 --------------------------------------------------------------
 This module builds the *atomic* n-player game (flows are multiples of 1/n).
 The paper's Braess analysis is the *nonatomic* (Wardrop) limit, in which
 flows are continuous. The two agree in the large-n limit:
-  - L(Nash)=2, L(OPT)=3/2, L(SE)=14/9 are exact in the nonatomic model and
-    approached by the atomic game as n grows (the SE latency carries a 1/n
+  - L(Nash)=2, L(OPT)=3/2, L(WSE)=14/9 are exact in the nonatomic model and
+    approached by the atomic game as n grows (the WSE latency carries a 1/n
     self-congestion correction that vanishes).
   - The 22.2% latency reduction and 88.9% gap recovery are nonatomic large-n
     limit values, exact in the nonatomic model (finite n approaches them; e.g.
@@ -226,7 +226,7 @@ def compute_total_latency(u, sigma):
         Sum over all players of their expected latency.  With the per-player
         payoff tensor from ``make_braess_game`` this equals ``-W(sigma)``;
         divide by ``n`` for the per-player average latency that the paper's
-        nonatomic limit reports (L = 2 at Nash, 3/2 at OPT, 14/9 at SE).
+        nonatomic limit reports (L = 2 at Nash, 3/2 at OPT, 14/9 at WSE).
     """
     from algorithms.core import social_welfare
     return -social_welfare(u, sigma)

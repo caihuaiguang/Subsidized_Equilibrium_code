@@ -1,15 +1,17 @@
-# Subsidized Equilibrium — Python dependencies for the supplementary code package.
+# Welfare-Stability Equilibrium — Python dependencies.
 # Tested with Python 3.13.5 on macOS (arm64). Floors are the versions the results
 # in the paper were generated with; newer compatible versions work.
 #
 #   numpy      — array numerics (all experiments)
-#   scipy      — linprog (BlockAscent coordinate LP, Exp 2) / L-BFGS-B (DR OPT) / bisection
-#   matplotlib — figure generation (Braess network diagram, 3D SE/NE surface)
+#   scipy      — linprog (BlockAscent coordinate LP, worked example) / L-BFGS-B (DR OPT) / bisection
+#   matplotlib — figure generation (Braess network diagram, 3D WSE/NE surface, PD roles schematic)
 #
-# Note: our full research repository (not part of this package) additionally
-# pins nashpy and cvxpy; neither is imported by the scripts here, so both are
-# omitted to keep the reviewer install light.
+# nashpy is imported by random_games/run_sweep.py (two-player Nash baseline) and is
+# listed below. cvxpy is not imported by any script here and is omitted to keep the
+# install light. plot_pd_roles_schematic.py additionally calls the system tool
+# rsvg-convert (see the README Installation section).
 #
 numpy>=2.2.5
 scipy>=1.16.0
 matplotlib>=3.10.5
+nashpy>=0.0.43

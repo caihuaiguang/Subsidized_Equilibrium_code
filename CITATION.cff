@@ -1,21 +1,19 @@
 cff-version: 1.2.0
-message: "If you use this software or build on the Subsidized Equilibrium framework, please cite both the software and the paper below."
-title: "Subsidized Equilibrium — reference implementation and experiments"
-# NOTE: replace the author block and the paper reference with the final
-# submission metadata before publishing the release.
-authors:
-  - family-names: "Anonymous"
-    given-names: "Author"
-    orcid: "https://orcid.org/0000-0000-0000-0000"
+message: "If you use this software, please cite both the software and the paper below."
+title: "Welfare-Stability Equilibrium — reference implementation"
 type: software
-version: "1.0.0"
-date-released: "2026-07-19"
+authors:
+  - family-names: Cai
+    given-names: Huaiguang
+    email: caihuaiguang@gmail.com
 license: MIT
+version: "1.0.0"
+date-released: "2026-12-22"
 preferred-citation:
   type: unpublished
-  title: "The Subsidized Equilibrium: Escaping the Prisoner's Dilemma via Individual Subsidies"
+  title: "The Welfare-Stability Equilibrium: Escaping the Prisoner's Dilemma via Individual Subsidies"
   authors:
-    - family-names: "Anonymous"
-      given-names: "Author"
+    - family-names: Cai
+      given-names: Huaiguang
   year: 2026
-  notes: "AAMAS 2027 submission. See aamas_2027_template/supplementary_AAMAS.tex for the full manuscript."
+  notes: "arXiv preprint"

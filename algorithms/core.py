@@ -9,9 +9,9 @@ This module provides building blocks used by all solvers in this package:
   - B                   : sum of all players' best-response payoffs
   - S                   : total incentive to deviate (B - W >= 0)
   - exploitability_gains: per-player exploitability (deviation gains; zero at Nash)
-  - F_alpha             : the subsidized-equilibrium objective SW - (alpha-1)*S
+  - F_alpha             : the welfare-stability-equilibrium objective SW - (alpha-1)*S
   - compute_lp_coefficients : LP coefficients for the BlockAscent coordinate update
-  - alpha_min           : smallest alpha at which a given Nash equilibrium is an SE (local F_alpha threshold)
+  - alpha_min           : smallest alpha at which a given Nash equilibrium is a WSE (local F_alpha threshold)
 
 Conventions
 -----------
@@ -174,11 +174,11 @@ def exploitability_gains(u, sigma):
     ])
 
 
-# ── Subsidized-equilibrium objective ───────────────────────────────────────
+# ── Welfare-stability-equilibrium objective ────────────────────────────────
 
 def F_alpha(u, sigma, alpha):
     """
-    Compute the subsidized-equilibrium objective F_alpha(sigma) = SW - (alpha-1) * S.
+    Compute the welfare-stability-equilibrium objective F_alpha(sigma) = SW - (alpha-1) * S.
 
     F_alpha trades off social welfare W against the total strategic slack S.
     A larger alpha penalises profiles that are far from Nash equilibrium.
@@ -186,7 +186,7 @@ def F_alpha(u, sigma, alpha):
     strategy profiles.
 
     ``alpha`` is the paper's marginal cost of public funds (alpha >= 1):
-    alpha = 1 gives F_1 = SW (frictionless transfers, welfare optimum) and
+    alpha = 1 gives F_1 = SW (frictionless subsidies, welfare optimum) and
     alpha -> inf recovers Nash.  Exp 2 and Exp 3 use alpha = 2, so
     F_2 = SW - S.
 
@@ -287,10 +287,10 @@ def compute_lp_coefficients(u, sigma, i):
 def alpha_min(u, sigma_ne):
     """
     Compute alpha_min(sigma^NE), the smallest alpha at which the Nash
-    equilibrium sigma^NE is an SE -- i.e. no unilateral deviation raises
+    equilibrium sigma^NE is a WSE -- i.e. no unilateral deviation raises
     F_alpha (a block-coordinate local maximiser of F_alpha; paper Prop
     eq:alpha_ne).  This is the LOCAL threshold; the global switch between two
-    local SEs happens at alpha*.
+    local WSEs happens at alpha*.
 
     Formally (paper convention, alpha >= 1):
         alpha_min = 1 + sup_{i, sigma_i', S(sigma')>0}  [W(sigma') - W(sigma^NE)]+ / S(sigma')
@@ -318,7 +318,7 @@ def alpha_min(u, sigma_ne):
     F_alpha(sigma^NE) = W_ne, then alpha < alpha_min.
 
     Special case: if there exists a deviation that strictly increases W
-    while keeping S = 0, the Nash equilibrium can never be an SE
+    while keeping S = 0, the Nash equilibrium can never be a WSE
     for any finite alpha, so we return np.inf.
 
     Args:
@@ -356,7 +356,7 @@ def alpha_min(u, sigma_ne):
     # For each player i, binary-search for the alpha threshold.
     # At alpha, player i's best deviation gives:
     #   max_{sigma_i'} F_alpha(sigma_i', sigma_{-i}^NE) = max_{sigma_i'} [W' - (alpha-1) * S']
-    # sigma^NE is an SE iff for all i:  max_{sigma_i'} F_alpha <= F_alpha(sigma^NE) = W_ne
+    # sigma^NE is a WSE iff for all i:  max_{sigma_i'} F_alpha <= F_alpha(sigma^NE) = W_ne
     # (no deviation improves F_alpha).  So alpha_min_i is where
     # max_{sigma_i'} [W' - (alpha-1) * S'] = W_ne.
     # Since the LHS is decreasing in alpha (S' >= 0), binary search works.
