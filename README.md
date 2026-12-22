@@ -20,11 +20,10 @@ The same gap between stability and welfare arises in peak electricity demand, tr
 
 The coordinator publicly commits to a conditional subsidy rule: any complying player has their unilateral deviation gain reimbursed (plus a vanishing bonus $\eta > 0$), making compliance a best response at minimal total subsidy $R(x)$.
 
-Because transfers are redistributed rather than burned, society only loses the **excess burden of raising public funds**, captured by the marginal cost of public funds (MCPF) $\alpha \ge 1$ (empirically $\approx 1.1\text{–}1.5$). Net social value is:
+Because transfers are redistributed rather than burned, society only loses the **excess burden of raising public funds**, captured by the marginal cost of public funds (MCPF) $\alpha \ge 1$ (empirically $\alpha \approx 1.1$–$1.5$). Net social value is:
 
 $$
-F_\alpha(x) \;=\; \mathrm{SW}(x) - (\alpha - 1)\,S(x)
-\qquad\bigl(\longrightarrow\; \mathrm{SW}(x) - (\alpha - 1)\,R(x) \text{ as } \eta \to 0^+\bigr).
+F_\alpha(x) = \mathrm{SW}(x) - (\alpha - 1) S(x) \qquad (\to \mathrm{SW}(x) - (\alpha - 1) R(x) \text{ as } \eta \to 0^+)
 $$
 
 A **Welfare-Stability Equilibrium (WSE)** is a profile $x$ from which no single player can unilaterally increase $F_\alpha$. Setting $\alpha = 1$ maximizes welfare; $\alpha \to \infty$ recovers Nash.
