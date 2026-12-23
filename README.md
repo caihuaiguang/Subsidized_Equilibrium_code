@@ -2,7 +2,7 @@
 
 **Escaping the Prisoner's Dilemma via Individual Subsidies**
 
-[arXiv:2612.37030](https://arxiv.org/abs/2612.37030) · [PDF (`main.pdf`)](main.pdf) · [Full Reference Manual (`MANUAL.md`)](MANUAL.md)
+[arXiv:2612.37030](https://arxiv.org/abs/2612.37030) · [Full Reference Manual (`MANUAL.md`)](MANUAL.md)
 
 ---
 
