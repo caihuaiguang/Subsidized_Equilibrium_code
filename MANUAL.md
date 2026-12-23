@@ -4,7 +4,7 @@ For the paper overview and motivation, see [README.md](README.md).
 
 Reference implementation of **BlockAscent** (Algorithm 1) and the experiments in the paper
 **"The Welfare-Stability Equilibrium: Escaping the Prisoner's Dilemma via Individual
-Subsidies"** (2026; arXiv preprint). It reproduces the paper's worked example (Section 7.2,
+Subsidies"** (2026; [arXiv:2612.37030](https://arxiv.org/abs/2612.37030)). It reproduces the paper's worked example (Section 7.2,
 Table 2), the demand-response case study (Section 7.3, Table 3), the random-game local-WSE
 scan (Appendix C.7, Figure 4), and all four figures. The Braess case study (Section 7.1)
 is closed-form in the paper appendix; this repository includes only its game definition.
@@ -318,11 +318,14 @@ If you use this code, please cite the paper:
 
 ```bibtex
 @misc{cai2026wse,
-  title     = {The Welfare-Stability Equilibrium: Escaping the Prisoner's Dilemma
-               via Individual Subsidies},
-  author    = {Cai, Huaiguang},
-  year      = {2026},
-  note      = {arXiv preprint}
+  title         = {The Welfare-Stability Equilibrium: Escaping the Prisoner's Dilemma
+                   via Individual Subsidies},
+  author        = {Cai, Huaiguang},
+  year          = {2026},
+  eprint        = {2612.37030},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.GT},
+  url           = {https://arxiv.org/abs/2612.37030}
 }
 ```
 

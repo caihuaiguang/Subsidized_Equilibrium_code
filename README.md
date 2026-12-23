@@ -2,7 +2,7 @@
 
 **Escaping the Prisoner's Dilemma via Individual Subsidies**
 
-[Paper (`main.pdf`)](main.pdf) · [Full Reference Manual (`MANUAL.md`)](MANUAL.md)
+[arXiv:2612.37030](https://arxiv.org/abs/2612.37030) · [PDF (`main.pdf`)](main.pdf) · [Full Reference Manual (`MANUAL.md`)](MANUAL.md)
 
 ---
 
@@ -52,10 +52,13 @@ For full usage, script-to-artifact mappings, parameters, and expected outputs, s
 
 ```bibtex
 @misc{cai2026wse,
-  title  = {The Welfare-Stability Equilibrium: Escaping the Prisoner's Dilemma via Individual Subsidies},
-  author = {Cai, Huaiguang},
-  year   = {2026},
-  note   = {arXiv preprint}
+  title         = {The Welfare-Stability Equilibrium: Escaping the Prisoner's Dilemma via Individual Subsidies},
+  author        = {Cai, Huaiguang},
+  year          = {2026},
+  eprint        = {2612.37030},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.GT},
+  url           = {https://arxiv.org/abs/2612.37030}
 }
 ```
 

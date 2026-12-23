@@ -16,4 +16,5 @@ preferred-citation:
     - family-names: Cai
       given-names: Huaiguang
   year: 2026
-  notes: "arXiv preprint"
+  url: "https://arxiv.org/abs/2612.37030"
+  notes: "arXiv:2612.37030 [cs.GT]"
