@@ -13,7 +13,7 @@
 
 In the Prisoner's Dilemma below, mutual cooperation pays $(-5, -5)$ (welfare $-10$) and mutual defection pays $(-9, -9)$ (welfare $-18$), while unilateral defection pays $0$ to the defector and $-15$ to the cooperator. Because defecting always pays more ($0 > -5$ and $-9 > -15$), rational play gets stuck at mutual defection and loses $8$ units of social welfare.
 
-The same gap between stability and welfare arises in peak electricity demand, traffic routing, and online platforms: a coordinator can offer **voluntary rebates**, but cannot levy coercive fines.
+The same gap between stability and welfare arises in peak electricity demand, traffic routing, and online platforms: a coordinator can offer voluntary rebates, but cannot levy coercive fines.
 
 > **If a coordinator can pay players just enough to offset their temptation to deviate, which outcomes are actually worth paying for, and how do we find them?**
 
